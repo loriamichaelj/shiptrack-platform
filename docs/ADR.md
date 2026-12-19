@@ -41,6 +41,8 @@ Decisions are recorded here, oldest first. Each entry has a status (Planned, Acc
 | 0035 | `grafana-on-the-preview-addresses` | Accepted |
 | 0036 | `proof-of-delivery-naming` | Accepted |
 | 0037 | `ui-urls-as-ciphertext` | Accepted |
+| 0038 | `destroy-all-for-the-platform-stack` | Accepted |
+| 0039 | `archived-with-no-scheduled-runs` | Accepted |
 
 ## ADR-0001: security-hub-cspm-scope
 
@@ -516,3 +518,13 @@ Four root variables hold the protections, each defaulting to the protected value
 The owner chose to delete the database without a final snapshot. The bootstrap root (state bucket, permission boundary, the nine deploy roles) and the hand-made OIDC provider and seed role are not touched.
 
 **Consequences:** Every shipment, document, and backup is gone, and there is no snapshot to restore from. The load balancer and the main address are gone. The three keys and the other keys this root created are scheduled for deletion by AWS after its waiting period (7 to 30 days); their aliases go at once, so a later apply can create them again. The account-level services this root turned on (CloudTrail, GuardDuty, Security Hub, Config, Inspector, Access Analyzer) are switched off, for the whole account. A merge of this change runs `apply-terraform`, whose plan shows only in-place updates of the new arguments. That lowering `deletion_protection` takes effect without `apply_immediately`, that the destroy leaves no network interface behind after the second attempt, and that `<PREFIX>-platform-apply` holds every delete action the root needs are not yet proven **[VERIFY]**.
+
+## ADR-0039: archived-with-no-scheduled-runs
+
+**Status:** Accepted
+
+**Context:** The platform stack is destroyed (ADR-0038) and the project is finished. The nightly `check-drift.yml` (ADR-0027) kept running against an empty stack and failing every night. The owner archives the repository.
+
+**Decision:** `check-drift.yml` loses its `schedule` trigger and runs only by hand. No workflow in the repository runs on a schedule, and the repository is archived. Dependabot is not configured here, and its alerts and security updates stay off.
+
+**Consequences:** Nothing watches for drift; the reconcile rule of ADR-0027 and ADR-0028 has no automatic check behind it if the stack is ever rebuilt. Reviving the project means unarchiving the repository and putting the schedule back in the same change that rebuilds the stack. The bootstrap root (ADR-0038) is not destroyed, and with the repository archived no workflow here can change or remove it.

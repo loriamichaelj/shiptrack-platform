@@ -66,5 +66,5 @@ jobs:
           {
             echo '```'
             echo
-            echo "Reconcile within 24 hours: open a pull request that sets \`cutover\` in \`terraform/envs/dev/terraform.tfvars\` to match, or the nightly drift check keeps reporting it."
+            echo "Reconcile within 24 hours: open a pull request that sets \`cutover\` in \`terraform/envs/dev/terraform.tfvars\` to match, or check-drift keeps reporting it."
           } >>"$GITHUB_STEP_SUMMARY"

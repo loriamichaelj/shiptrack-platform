@@ -37,7 +37,7 @@ Does not change:
 
 ## Afterwards, within 24 hours
 
-The nightly `check-drift.yml` reports the difference as an issue titled "Drift detected: platform/dev"
+`check-drift.yml`, run by hand, reports the difference as an issue titled "Drift detected: platform/dev"
 until it is reconciled (design risk R-06). Open a pull request that sets the weights in
 `terraform/envs/dev/terraform.tfvars` to what the ALB now has:
 
@@ -51,7 +51,7 @@ until it is reconciled (design risk R-06). Open a pull request that sets the wei
 ```
 
 Its plan should show no changes: the ALB already matches. Merge it, and the drift issue closes
-itself on the next clean nightly plan. Then write the incident record below.
+itself on the next clean `check-drift.yml` run. Then write the incident record below.
 
 ## If GitHub Actions is unavailable
 
