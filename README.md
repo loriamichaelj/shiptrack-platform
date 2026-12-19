@@ -177,7 +177,7 @@ observability, delivery) are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | `ci-terraform.yml` | On pull requests: format, validate, tflint, Checkov, Trivy, and a plan comment with addresses and actions only |
 | `apply-terraform.yml` | Plans and applies `terraform/envs/dev`; a reviewer approves each run |
 | `ci-scrub.yml`, `ci-simulator.yml`, `ci-validation.yml` | On pull requests: secret and identifier scan; simulator and validation tooling checks |
-| `check-drift.yml` | Nightly plan; opens or updates one issue when the live stack drifts, and closes it when clean |
+| `check-drift.yml` | By hand: a plan that opens or updates one issue when the live stack drifts, and closes it when clean |
 | `check-live-stack.yml` | Runs the contract suite or a k6 baseline against one stack through the ALB |
 | `check-ui-urls.yml` | Prints the modern, legacy, and Grafana URLs encrypted to a key made on the owner's machine, which decrypts them |
 | `check-cutover-gates.yml` | Judges the cutover gates over a soak window from CloudWatch |

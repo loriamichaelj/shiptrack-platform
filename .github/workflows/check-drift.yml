@@ -1,14 +1,13 @@
 name: check-drift
 
-# Every night, plans terraform/envs/dev and compares it with what is deployed. Changes mean someone
-# changed AWS outside the pipeline (a break-glass weight change, for example), and the platform
-# reconciles them within 24 hours (design risk R-06). The result is a GitHub issue, so it is seen.
+# Run by hand (nightly until the stack was destroyed, ADR-0039), plans terraform/envs/dev and compares
+# it with what is deployed. Changes mean someone changed AWS outside the pipeline (a break-glass weight
+# change, for example), and the platform reconciles them within 24 hours (design risk R-06). The
+# result is a GitHub issue, so it is seen.
 #
 # It runs on `dev` without an environment, so the plan role's `ref:refs/heads/dev` trust applies.
 
 on:
-  schedule:
-    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -83,7 +82,7 @@ jobs:
             --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
           if [[ "$RC" -eq 2 ]]; then
             {
-              echo "The nightly plan of \`terraform/envs/dev\` found changes. Something in AWS differs from the code."
+              echo "The plan of \`terraform/envs/dev\` found changes. Something in AWS differs from the code."
               echo
               echo "Reconcile within 24 hours: either apply the code, or change the code to match what was done by hand."
               echo
@@ -97,5 +96,5 @@ jobs:
               gh issue create --repo "$GITHUB_REPOSITORY" --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/issue.md"
             fi
           elif [[ -n "$number" ]]; then
-            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "The nightly plan is clean again. Run: $RUN_URL"
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "The plan is clean again. Run: $RUN_URL"
           fi
